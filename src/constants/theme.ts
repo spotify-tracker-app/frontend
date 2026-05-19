@@ -1,0 +1,1 @@
+export const BackgroundColor = '#212225';
