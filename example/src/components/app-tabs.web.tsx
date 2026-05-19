@@ -8,7 +8,7 @@ import {
 } from 'expo-router/ui';
 import { SymbolView } from 'expo-symbols';
 import React from 'react';
-import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+import { Pressable, useColorScheme, View, StyleSheet, Platform } from 'react-native';
 
 import { ExternalLink } from './external-link';
 import { ThemedText } from './themed-text';
@@ -49,8 +49,14 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
 }
 
 export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+  // 1. Naprawa błędu motywu (Color Scheme) poprzez bezpieczny fallback
+  const systemScheme = useColorScheme();
+  const scheme = systemScheme === 'dark' ? 'dark' : 'light';
+  const colors = Colors[scheme];
+
+  // 2. Naprawa błędu SymbolView - starsza wersja przyjmuje tylko czysty string.
+  // Używamy modułu Platform z react-native, aby wybrać odpowiednią nazwę ikony.
+  const symbolName = Platform.OS === 'ios' ? 'arrow.up.right.square' : 'link';
 
   return (
     <View {...props} style={styles.tabListContainer}>
@@ -66,7 +72,7 @@ export function CustomTabList(props: TabListProps) {
             <ThemedText type="link">Docs</ThemedText>
             <SymbolView
               tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
+              name={symbolName}
               size={12}
             />
           </Pressable>
